@@ -252,9 +252,10 @@ if [ -n "$HOST" ]; then
         PYTHON_RELATIVE_PATH="$(cd "$PREFIX" && echo python/lib/python*/site-packages)"
         PYTHON_INCLUDE_DIR="$(echo $PREFIX/python/include/python*)"
         PYTHON_LIB="$(echo $PREFIX/python/lib/libpython3.*.dll.a)"
+        PYTHON_SABI_LIB="$(echo $PREFIX/python/lib/libpython3.dll.a)"
         CMAKEFLAGS="$CMAKEFLAGS -DLLDB_ENABLE_PYTHON=ON"
         CMAKEFLAGS="$CMAKEFLAGS -DLLDB_EMBED_PYTHON_HOME=OFF"
-        CMAKEFLAGS="$CMAKEFLAGS -DLLDB_ENABLE_PYTHON_LIMITED_API=OFF"
+        CMAKEFLAGS="$CMAKEFLAGS -DLLDB_ENABLE_PYTHON_LIMITED_API=ON"
         # Relative to the lldb install root
         CMAKEFLAGS="$CMAKEFLAGS -DLLDB_PYTHON_RELATIVE_PATH=$PYTHON_RELATIVE_PATH"
         # Relative to the liblldb DLL
@@ -266,6 +267,7 @@ if [ -n "$HOST" ]; then
         CMAKEFLAGS="$CMAKEFLAGS -DPython3_EXECUTABLE=$(command -v python3)"
         CMAKEFLAGS="$CMAKEFLAGS -DPython3_INCLUDE_DIR=$PYTHON_INCLUDE_DIR"
         CMAKEFLAGS="$CMAKEFLAGS -DPython3_LIBRARY=$PYTHON_LIB"
+        CMAKEFLAGS="$CMAKEFLAGS -DPython3_SABI_LIBRARY=$PYTHON_SABI_LIB"
         # Let FindPython locate the runtime DLLs in $PREFIX/python/bin, so
         # that the imported targets become proper SHARED libraries.
         FIND_ROOT_PATH="$FIND_ROOT_PATH;$PREFIX/python"
