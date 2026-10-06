@@ -745,7 +745,13 @@ jobs:
   test-ffmpeg:
     if: true
     needs: [linux-cross-windows]
-    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        arch:
+          - x86_64
+          - aarch64
+    runs-on: ${{startsWith(matrix.arch, 'a') && 'windows-11-arm' || 'windows-latest'}}
     steps:
       - name: Install prerequisites
         run: |
@@ -757,7 +763,7 @@ jobs:
           git config --global core.autocrlf false
       - uses: actions/download-artifact@v8
         with:
-          name: windows-ucrt-x86_64-toolchain
+          name: windows-ucrt-${{matrix.arch}}-toolchain
       - name: Unpack toolchain
         run: |
           7z x llvm-mingw-*.zip
@@ -776,7 +782,7 @@ jobs:
         run: |
           mkdir ffmpeg-build
           cd ffmpeg-build
-          ../ffmpeg/configure --samples=../fate-samples --enable-gpl --disable-doc --target-os=mingw32
+          ../ffmpeg/configure --samples=../fate-samples --enable-gpl --disable-doc --target-os=mingw32 --arch=${{matrix.arch}}
           make -j$(nproc)
           make fate-rsync
           make -j$(nproc) fate
