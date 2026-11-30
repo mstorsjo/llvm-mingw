@@ -10,13 +10,13 @@
 # as the fourth argument.
 #
 # Output (in <outdir>, default $PREFIX/sbom):
-#   upstream-purls.txt         - purls of upstream sources, pinned to full hashes
-#   upstream-components.json   - merged CycloneDX component fragments (JSON array)
-#   components.d/*.json        - the individual per-component fragments
+#   components.d/<component>.json - the per-component CycloneDX fragment
 #
-# The aggregate distribution URLs (website/distribution) point at the
-# llvm-mingw repo this script lives in, so forks record their own identity
-# (owner and repo name both taken from origin). The component purl, vcs and
+# Fragments are intermediates only: generate-sbom-cdx.sh assembles them
+# into the final sbom.cdx.json and cleans them up. The aggregate
+# distribution URLs (website/distribution) point at the llvm-mingw repo
+# this script lives in, so forks record their own identity (owner and
+# repo name both taken from origin). The component purl, vcs and
 # source-distribution always reference the true upstream sources.
 
 set -e
@@ -63,7 +63,7 @@ make)
     NAME="GNU Make"
     BOM_REF="org.gnu.make"
     TYPE="application"
-    LICENSE_EXPRESSION="GPL-3.0-only"
+    LICENSE_ID="GPL-3.0-only"
     ;;
 *)
     echo "$0: Unknown component $COMPONENT" >&2
@@ -141,21 +141,15 @@ fi
 
 mkdir -p "$OUTDIR/components.d"
 
-# 1. Upstream purl list (always pinned to a full commit hash / version)
-PURLFILE=$OUTDIR/upstream-purls.txt
 if [ -z "$VENDORED" ]; then
     PURL="pkg:github/$GH_REPO@$HASH"
-    grep -v "^pkg:github/$GH_REPO@" "$PURLFILE" > "$PURLFILE.new" 2>/dev/null || true
 else
     PURL="pkg:generic/gnu-make@$HASH"
-    grep -v "^pkg:generic/gnu-make@" "$PURLFILE" > "$PURLFILE.new" 2>/dev/null || true
 fi
-printf '%s\n' "$PURL" >> "$PURLFILE.new"
-mv "$PURLFILE.new" "$PURLFILE"
 
-# 2. CycloneDX component fragment
-#    (no "properties": deployment mode is a property of the consuming build,
-#    decided by the SBOM generator - not of this upstream metadata)
+# CycloneDX component fragment
+# (no "properties": deployment mode is a property of the consuming build,
+# decided by the SBOM generator - not of this upstream metadata)
 FRAGMENT=$OUTDIR/components.d/$COMPONENT.json
 {
     printf '\t\t{\n'
@@ -178,25 +172,5 @@ FRAGMENT=$OUTDIR/components.d/$COMPONENT.json
     printf '\t\t\t"purl": "%s"\n' "$PURL"
     printf '\t\t}\n'
 } > "$FRAGMENT"
-
-# 3. Merge the core toolchain fragments (llvm, mingw-w64) into the
-#    consumer-facing JSON array. Components recorded additionally for the
-#    distribution SBOM (lldb-mi, python, libffi, make) stay in components.d/
-#    only; generate-sbom-cdx.sh assembles the full sbom.cdx.json from all
-#    of them. Embedding consumers bind to the core toolchain; they do not
-#    link the auxiliary tools bundled in the distribution.
-MERGED=$OUTDIR/upstream-components.json
-printf '[\n' > "$MERGED"
-first=true
-for f in "$OUTDIR"/components.d/*.json; do
-    [ -e "$f" ] || break
-    case "$(basename "$f")" in
-    llvm.json|mingw-w64.json) ;;
-    *) continue ;;
-    esac
-    if $first; then first=false; else printf ',\n' >> "$MERGED"; fi
-    cat "$f" >> "$MERGED"
-done
-printf ']\n' >> "$MERGED"
 
 echo "$0: Recorded ${GH_REPO:-$NAME} at $HASH in $OUTDIR (aggregate: $AGG_REPO)"
