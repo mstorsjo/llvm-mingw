@@ -401,6 +401,15 @@ jobs:
       - name: Build
         run: |
           sudo apt-get update && sudo apt-get install libltdl-dev swig autoconf-archive
+      - name: Install newer SWIG
+        run: |
+          curl -LO https://sourceforge.net/projects/swig/files/swig/swig-4.5.1/swig-4.5.1.tar.gz
+          tar -zxvf swig-4.5.1.tar.gz
+          cd swig-4.5.1
+          ./configure --prefix=/opt/swig
+          make -j$(nproc)
+          make install
+          echo /opt/swig/bin >> $GITHUB_PATH
       - name: Check swig version
         run: |
           swig --version
