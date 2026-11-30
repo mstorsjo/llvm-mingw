@@ -239,3 +239,8 @@ fi
 ./build-mingw-w64-libraries.sh $PREFIX $CFGUARD_ARGS
 ./build-compiler-rt.sh $PREFIX --build-sanitizers # CFGUARD_ARGS intentionally omitted
 ./build-openmp.sh $PREFIX $CFGUARD_ARGS
+
+# Assemble the full distribution SBOM from whatever components were
+# recorded during the build above. Non-fatal: a missing python3/uuidgen
+# should never fail a finished toolchain build.
+./generate-sbom-cdx.sh "$PREFIX" || echo "Warning: SBOM assembly failed, continuing" >&2
