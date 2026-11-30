@@ -422,6 +422,15 @@ jobs:
         if: steps.cache-tarballs.outputs.cache-hit != ''
         run: |
           ln -s /opt/cache/*.tar.* .
+      - name: Install newer SWIG
+        run: |
+          curl -LO https://sourceforge.net/projects/swig/files/swig/swig-4.5.1/swig-4.5.1.tar.gz
+          tar -zxvf swig-4.5.1.tar.gz
+          cd swig-4.5.1
+          ./configure --prefix=/opt/swig
+          make -j$(nproc)
+          make install
+          echo /opt/swig/bin >> $GITHUB_PATH
       - name: Build
         env:
           LLVM_VERSION: ${{needs.prepare.outputs.LLVM_VERSION}}
@@ -431,7 +440,7 @@ jobs:
           SOURCE_DATE_EPOCH: ${{needs.prepare.outputs.COMMIT_DATE_UNIX}}
           BUILD_DATE: ${{needs.prepare.outputs.BUILD_DATE}}
         run: |
-          sudo apt-get update && sudo apt-get install libltdl-dev swig autoconf-archive
+          sudo apt-get update && sudo apt-get install libltdl-dev autoconf-archive
           ./build-cross-tools.sh /opt/llvm-mingw $(pwd)/install/llvm-mingw ${{matrix.arch}} --with-python --with-busybox --thinlto --pgo
           .github/workflows/store-version.sh install/llvm-mingw/versions.txt
           cd install
