@@ -239,7 +239,7 @@ if [ -n "$HOST" ]; then
         CMAKEFLAGS="$CMAKEFLAGS -DLLVM_NATIVE_TOOL_DIR=$native"
     fi
     CROSS_ROOT=$(cd $(dirname $(command -v $HOST-gcc))/../$HOST && pwd)
-    CMAKEFLAGS="$CMAKEFLAGS -DCMAKE_FIND_ROOT_PATH=$CROSS_ROOT"
+    FIND_ROOT_PATH="$CROSS_ROOT"
     CMAKEFLAGS="$CMAKEFLAGS -DCMAKE_FIND_ROOT_PATH_MODE_PROGRAM=NEVER"
     CMAKEFLAGS="$CMAKEFLAGS -DCMAKE_FIND_ROOT_PATH_MODE_INCLUDE=ONLY"
     CMAKEFLAGS="$CMAKEFLAGS -DCMAKE_FIND_ROOT_PATH_MODE_LIBRARY=ONLY"
@@ -264,7 +264,11 @@ if [ -n "$HOST" ]; then
         CMAKEFLAGS="$CMAKEFLAGS -DPython3_EXECUTABLE=$(command -v python3)"
         CMAKEFLAGS="$CMAKEFLAGS -DPython3_INCLUDE_DIR=$PYTHON_INCLUDE_DIR"
         CMAKEFLAGS="$CMAKEFLAGS -DPython3_LIBRARY=$PYTHON_LIB"
+        # Let FindPython locate the runtime DLLs in $PREFIX/python/bin, so
+        # that the imported targets become proper SHARED libraries.
+        FIND_ROOT_PATH="$FIND_ROOT_PATH;$PREFIX/python"
     fi
+    CMAKEFLAGS="$CMAKEFLAGS -DCMAKE_FIND_ROOT_PATH=$FIND_ROOT_PATH"
 elif [ -n "$WITH_CLANG" ]; then
     # Build using clang and lld (from $PATH), rather than the system default
     # tools.
