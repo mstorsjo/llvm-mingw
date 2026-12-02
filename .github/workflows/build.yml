@@ -396,7 +396,6 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { arch: i686, crt: ucrt }
           - { arch: x86_64, crt: ucrt }
           - { arch: armv7, crt: ucrt }
           - { arch: aarch64, crt: ucrt }
@@ -463,7 +462,6 @@ jobs:
       matrix:
         arch:
           - x86_64
-          - i686
           - aarch64
     runs-on: ${{startsWith(matrix.arch, 'a') && 'windows-11-arm' || 'windows-latest'}}
     steps:
