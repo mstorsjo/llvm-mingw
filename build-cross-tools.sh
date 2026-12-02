@@ -117,3 +117,11 @@ if [ -n "$BUSYBOX" ]; then
         cp -a $PREFIX/share/make $PREFIX/busybox/share
     fi
 fi
+
+# Finalize the SBOM: re-assemble the document from all recorded fragments
+# (this build's own recordings - llvm, lldb-mi, python/libffi when built,
+# make recorded last above - plus the fragments inherited from the native
+# toolchain via prepare-cross-toolchain.sh). Idempotent. Fragments are kept
+# as build state; release packaging removes them.
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+"$SCRIPT_DIR/generate-sbom-cdx.sh" "$PREFIX" || echo "Warning: SBOM assembly failed, continuing" >&2

@@ -145,9 +145,8 @@ fi
     printf '}\n'
 } > "$OUTDIR/sbom.cdx.json"
 
-# Fragments and intermediate files are build-time state; the assembled
-# document is the only SBOM artifact that ships.
-rm -rf "$FRAGDIR"
+# Legacy intermediates from earlier iterations of the SBOM scripts;
+# harmless to remove, kept out of the shipped tree.
 rm -f "$OUTDIR/upstream-purls.txt" "$OUTDIR/upstream-components.json"
 
 echo "$0: Assembled $OUTDIR/sbom.cdx.json (aggregate $AGG_REPO at $AGG_HASH)"
