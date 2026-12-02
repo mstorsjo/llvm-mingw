@@ -183,6 +183,7 @@ jobs:
       - name: Run tests
         shell: sh
         run: |
+          ./test-libcxx-module.sh c:/llvm-mingw
           ./run-tests.sh c:/llvm-mingw
           ./run-lldb-tests.sh c:/llvm-mingw
 
