@@ -743,7 +743,7 @@ jobs:
   # compiler itself, but that only show up at runtime. This is only done
   # for scheduled builds.
   test-ffmpeg:
-    if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
+    if: true
     needs: [linux-cross-windows]
     runs-on: windows-latest
     steps:
