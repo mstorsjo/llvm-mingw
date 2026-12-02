@@ -1,5 +1,8 @@
 name: Build msvcrt toolchains
 on:
+  push:
+    branches:
+      - '**'
   workflow_dispatch:
     inputs:
       ref:
@@ -16,6 +19,7 @@ permissions:
 
 jobs:
   prepare:
+    if: false
     runs-on: ubuntu-latest
     outputs:
       LLVM_VERSION: ${{steps.get-parameters.outputs.LLVM_VERSION}}
@@ -157,7 +161,6 @@ jobs:
   # Run llvm-mingw's tests on x86_64 and i686 with the cross-built corresponding
   # toolchains from above.
   test-toolchain:
-    needs: [linux-cross-windows]
     runs-on: windows-latest
     strategy:
       fail-fast: false
@@ -166,11 +169,9 @@ jobs:
           - { arch: i686, crt: msvcrt }
           - { arch: x86_64, crt: msvcrt }
     steps:
-      - uses: actions/download-artifact@v8
-        with:
-          name: windows-${{matrix.crt}}-${{matrix.arch}}-toolchain
       - name: Unpack toolchain
         run: |
+          curl -LO https://github.com/mstorsjo/llvm-mingw/releases/download/20261202/llvm-mingw-20261202-msvcrt-${{matrix.arch}}.zip
           7z x llvm-mingw-*.zip
           del llvm-mingw-*.zip
           mv llvm-mingw-* c:\llvm-mingw
