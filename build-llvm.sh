@@ -17,7 +17,7 @@
 set -e
 
 : ${LLVM_REPOSITORY:=https://github.com/llvm/llvm-project.git}
-: ${LLVM_VERSION:=llvmorg-23.1.6}
+: ${LLVM_VERSION:=llvmorg-23.1.7}
 ASSERTS=OFF
 unset HOST
 BUILDDIR="build"
