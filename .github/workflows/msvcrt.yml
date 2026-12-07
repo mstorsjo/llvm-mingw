@@ -159,9 +159,6 @@ jobs:
   test-toolchain:
     needs: [linux-cross-windows]
     runs-on: windows-latest
-    defaults:
-      run:
-        shell: msys2 {0}
     strategy:
       fail-fast: false
       matrix:
@@ -169,28 +166,25 @@ jobs:
           - { arch: i686, crt: msvcrt }
           - { arch: x86_64, crt: msvcrt }
     steps:
-      - uses: msys2/setup-msys2@v2
-        with:
-          msystem: mingw64
-          install: >-
-            unzip
-            make
       - uses: actions/download-artifact@v8
         with:
           name: windows-${{matrix.crt}}-${{matrix.arch}}-toolchain
       - name: Unpack toolchain
         run: |
-          unzip -q llvm-mingw-*.zip
-          rm llvm-mingw-*.zip
-          mv llvm-mingw-* /llvm-mingw
-          echo /llvm-mingw/bin >> $GITHUB_PATH
+          7z x llvm-mingw-*.zip
+          del llvm-mingw-*.zip
+          mv llvm-mingw-* c:\llvm-mingw
+          echo "c:\llvm-mingw\busybox\bin" | Out-File -FilePath $Env:GITHUB_PATH -Encoding utf8 -Append
+          echo "c:\llvm-mingw\bin" | Out-File -FilePath $Env:GITHUB_PATH -Encoding utf8 -Append
       - uses: actions/checkout@v6
         with:
           ref: ${{github.event_name == 'workflow_dispatch' && inputs.ref || 'master'}}
       - name: Run tests
+        shell: sh
         run: |
-          ./run-tests.sh /llvm-mingw
-          ./run-lldb-tests.sh /llvm-mingw
+          ./test-libcxx-module.sh c:/llvm-mingw
+          ./run-tests.sh c:/llvm-mingw
+          ./run-lldb-tests.sh c:/llvm-mingw
 
   upload:
     if: ${{github.event_name == 'workflow_dispatch' && inputs.upload}}

@@ -5,7 +5,7 @@ on:
       - '**'
   pull_request:
   schedule:
-    - cron: '0 0 * * *'
+    - cron: '38 0 * * *'
   workflow_dispatch:
 
 permissions:
@@ -788,7 +788,7 @@ jobs:
           cd ffmpeg-build
           ../ffmpeg/configure --samples=../fate-samples --enable-gpl --disable-doc
           make -j$(nproc)
-          make fate-rsync || make fate-rsync
+          make fate-rsync
           make -j$(nproc) fate
 
   upload-nightly:
