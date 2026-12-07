@@ -91,6 +91,14 @@ if [ -n "$PYTHON" ]; then
     ./build-python.sh $PREFIX/python --host=$HOST
     mkdir -p $PREFIX/bin
     cp $PREFIX/python/bin/*.dll $PREFIX/bin
+    # The cross python installs into the sub-prefix $PREFIX/python, so
+    # build-python.sh recorded its SBOM fragments into that sub-prefix's
+    # own sbom dir. Merge them into the main prefix's fragment set (the
+    # final assembly at the end of this script runs on $PREFIX) and drop
+    # the sub-prefix's build state so it doesn't ship in the distribution.
+    mkdir -p $PREFIX/sbom/components.d
+    cp -a $PREFIX/python/sbom/components.d/. $PREFIX/sbom/components.d/ 2>/dev/null || true
+    rm -rf $PREFIX/python/sbom
     LLVM_ARGS="$LLVM_ARGS --with-python"
 fi
 
