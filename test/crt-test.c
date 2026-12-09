@@ -104,13 +104,15 @@ const char *context = "";
         } \
     } while (0)
 
+int skip_nan_sign_tests = 0;
+
 #if defined(__MINGW32__) || defined(TEST_NAN_PRESERVATION)
 // Only check for NAN sign presevation on mingw (where the tests currently
 // pass on all platforms and we want to keep checking that) or if
 // TEST_NAN_PRESERVATION is defined. This aspect does fail for some
 // functions on some libcs - but ignore those failures as it's a rather
 // overly pedantic test.
-#define NAN_MATCHING_SIGNS(a, b) (!!signbit(a) == !!signbit(b))
+#define NAN_MATCHING_SIGNS(a, b) ((!!signbit(a) == !!signbit(b)) || skip_nan_sign_tests)
 #else
 #define NAN_MATCHING_SIGNS(a, b) (1)
 #endif
@@ -169,6 +171,9 @@ char char_wrap_impl(char c) {
 double double_wrap_impl(double f) {
     return f;
 }
+long double long_double_wrap_impl(long double f) {
+    return f;
+}
 long long_wrap_impl(long l) {
     return l;
 }
@@ -187,6 +192,7 @@ const char *str_wrap_impl(const char *str) {
 
 char (*char_wrap)(char c) = char_wrap_impl;
 double (*double_wrap)(double f) = double_wrap_impl;
+long double (*long_double_wrap)(long double f) = long_double_wrap_impl;
 long (*long_wrap)(long l) = long_wrap_impl;
 unsigned long (*ulong_wrap)(unsigned long u) = ulong_wrap_impl;
 long long (*longlong_wrap)(long long l) = longlong_wrap_impl;
@@ -195,6 +201,7 @@ const char *(*str_wrap)(const char *str) = str_wrap_impl;
 
 #define C(x) char_wrap(x)
 #define F(x) double_wrap(x)
+#define LD(x) long_double_wrap(x)
 #define L(x) long_wrap(x)
 #define UL(x) ulong_wrap(x)
 #define LL(x) longlong_wrap(x)
@@ -793,6 +800,36 @@ void test_environment() {
         printf("Variable updated by putenv not found found in environ\n");
     }
     tests++;
+}
+
+int long_double_has_limited_precision = 0;
+
+void check_math_workarounds() {
+#if !defined(_MSC_VER) && (__SIZEOF_LONG_DOUBLE__ > __SIZEOF_DOUBLE__)
+    // Long doubles are > 64 bit; check if we really have that precision.
+    //
+    // On emulated x86_64 on Windows on aarch64, we don't have the full
+    // 80 bit precision of long doubles. (This also holds on native x86
+    // if the precision has been limited.)
+    long double one = 1.0L;
+    // With 80 bit long doubles, we should have 64 bits of significand
+    // precision - so we should be able to store 1.0 + 2^-60 properly.
+    // If the precision is limited to 53 bits of significand (or less),
+    // the added smaller value won't be observable.
+    long double incremented = one + LD(ldexpl(1.0L, -60));
+    if (incremented == one)
+        long_double_has_limited_precision = 1;
+#if defined(__x86_64__) && defined(_WIN32)
+    // On Windows, the x86_64 emulation on aarch64 has bugs in some cases,
+    // where it fails some of the long double NAN sign tests. In this
+    // environment, just skip all the NAN sign tests, as they aren't very
+    // relevant to execute there. (Ideally we'd limit it to just skipping the
+    // NAN tests for long doubles, but that requires much more invasive
+    // changes.)
+    if (long_double_has_limited_precision)
+        skip_nan_sign_tests = 1;
+#endif
+#endif
 }
 
 void test_math_rounding() {
@@ -2373,6 +2410,7 @@ int main(int argc, char *argv[]) {
     test_tokenize();
     test_parse_numbers();
     test_environment();
+    check_math_workarounds();
     test_math_rounding();
     test_math_roots();
     test_math_mod();
