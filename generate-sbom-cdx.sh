@@ -60,7 +60,10 @@ UUID=
 if [ -r /proc/sys/kernel/random/uuid ]; then
     UUID=$(cat /proc/sys/kernel/random/uuid)
 elif command -v uuidgen >/dev/null; then
-    UUID=$(uuidgen)
+    # uuidgen on macOS prints an uppercase UUID; the CycloneDX schema
+    # requires lowercase hex in serialNumber, so normalize it here.
+    # (Explicit A-F range: byte-level, immune to locale collation.)
+    UUID=$(uuidgen | tr 'ABCDEF' 'abcdef')
 fi
 if [ -z "$UUID" ]; then
     echo "$0: No source of UUIDs found (need /proc or uuidgen)" >&2
