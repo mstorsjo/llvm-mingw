@@ -135,6 +135,16 @@ for dep in git cmake ${HOST_CLANG}; do
     fi
 done
 
+# Assemble the SBOM from whatever components were recorded so far, then
+# finish. Used at every exit point below: partial builds (--llvm-only,
+# --no-runtimes, --profile) produce a document covering just what ran.
+# Non-fatal; fragments are kept as build state (later stages inherit
+# them), release packaging removes them.
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+sbom_finalize() {
+    "$SCRIPT_DIR/generate-sbom-cdx.sh" "$PREFIX" || echo "Warning: SBOM assembly failed, continuing" >&2
+}
+
 if [ -n "${HOST_CLANG}" ] && [ "${CFGUARD_ARGS}" = "--enable-cfguard"  ]; then
     "${HOST_CLANG}" -target x86_64-w64-mingw32 -c -x c -o - - -Werror -mguard=cf </dev/null >/dev/null 2>/dev/null || CFGUARD_ARGS="--disable-cfguard"
 fi
@@ -196,6 +206,7 @@ if [ -z "$NO_TOOLS" ]; then
         ./build-llvm.sh $PREFIX $LLVM_ARGS $HOST_ARGS
         if [ -n "$PROFILE" ]; then
             ./pgo-training.sh llvm-project/llvm/build-instrumented $STAGE1_PREFIX
+            sbom_finalize
             exit 0
         fi
         if [ -z "$NO_LLDB" ] && [ -z "$NO_LLDB_MI" ]; then
@@ -215,12 +226,14 @@ if [ -z "$NO_TOOLS" ]; then
         fi
     fi
     if [ -n "$LLVM_ONLY" ]; then
+        sbom_finalize
         exit 0
     fi
     ./install-wrappers.sh $PREFIX $HOST_ARGS ${HOST_CLANG:+--host-clang=$HOST_CLANG}
     ./build-mingw-w64-tools.sh $PREFIX $HOST_ARGS
 fi
 if [ -n "$NO_RUNTIMES" ]; then
+    sbom_finalize
     exit 0
 fi
 if [ -n "$WIPE_RUNTIMES" ]; then
@@ -239,3 +252,5 @@ fi
 ./build-mingw-w64-libraries.sh $PREFIX $CFGUARD_ARGS
 ./build-compiler-rt.sh $PREFIX --build-sanitizers # CFGUARD_ARGS intentionally omitted
 ./build-openmp.sh $PREFIX $CFGUARD_ARGS
+
+sbom_finalize
