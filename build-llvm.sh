@@ -16,6 +16,8 @@
 
 set -e
 
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
 : ${LLVM_REPOSITORY:=https://github.com/llvm/llvm-project.git}
 : ${LLVM_VERSION:=llvmorg-23.1.7}
 ASSERTS=OFF
@@ -157,6 +159,8 @@ if [ -n "$SYNC" ] || [ -n "$CHECKOUT" ]; then
 fi
 
 [ -z "$CHECKOUT_ONLY" ] || exit 0
+
+"$SCRIPT_DIR/generate-sbom-metadata.sh" llvm "$(pwd)/llvm-project" "$PREFIX/sbom"
 
 if [ -n "$HOST" ]; then
     case $HOST in
