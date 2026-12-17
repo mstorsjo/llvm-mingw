@@ -156,6 +156,7 @@ jobs:
           # llvm-mingw).
           LLVM_CMAKEFLAGS="-DLLVM_ENABLE_LIBXML2=OFF -DLLDB_ENABLE_PYTHON=OFF" ./build-all.sh /opt/llvm-mingw $(pwd)/install/llvm-mingw --thinlto --pgo --llvm-only
           .github/workflows/store-version.sh install/llvm-mingw/versions.txt
+          rm -rf install/llvm-mingw/sbom/components.d
           ./test-libcxx-module.sh $(pwd)/install/llvm-mingw
           ./run-tests.sh $(pwd)/install/llvm-mingw
           cd install
@@ -197,6 +198,12 @@ jobs:
           sudo apt-get update && sudo apt-get install g++-aarch64-linux-gnu
           ./build-all.sh /opt/llvm-mingw $(pwd)/install/llvm-mingw --no-runtimes --host=aarch64-linux-gnu --thinlto --pgo
           .github/workflows/store-version.sh install/llvm-mingw/versions.txt
+          # NOTE: do NOT strip sbom/components.d here. Unlike the other
+          # jobs, this one continues after the build: the assemble step
+          # below (prepare-cross-toolchain-unix.sh) merges stage1's
+          # fragments into this prefix and re-assembles the SBOM, so a
+          # cleanup at this point would destroy this build's own
+          # recordings. The strip happens in the packaging step instead.
       - name: Assemble the cross-built toolchain
         run: |
           ./prepare-cross-toolchain-unix.sh /opt/llvm-mingw $(pwd)/install/llvm-mingw
@@ -210,6 +217,10 @@ jobs:
           TAG: ${{needs.prepare.outputs.TAG}}
           BUILD_DATE: ${{needs.prepare.outputs.BUILD_DATE}}
         run: |
+          # Strip the SBOM fragment intermediates (kept as build state
+          # through the assemble step above); only the assembled
+          # sbom/sbom.cdx.json ships.
+          rm -rf install/llvm-mingw/sbom/components.d
           cd install
           DISTRO=ubuntu-$(grep DISTRIB_RELEASE /etc/lsb-release | cut -f 2 -d =)-aarch64
           NAME=llvm-mingw-$TAG-ucrt-$DISTRO
@@ -317,6 +328,7 @@ jobs:
           # other (x86_64) architecture form.
           MACOS_REDIST=1 LLVM_CMAKEFLAGS="-DLLVM_ENABLE_ZSTD=OFF -DLLDB_ENABLE_PYTHON=OFF" ./build-all.sh $HOME/llvm $(pwd)/install/llvm-mingw --thinlto --pgo
           .github/workflows/store-version.sh install/llvm-mingw/versions.txt
+          rm -rf install/llvm-mingw/sbom/components.d
           ./test-libcxx-module.sh $(pwd)/install/llvm-mingw
           ./run-tests.sh $(pwd)/install/llvm-mingw
           cd install
@@ -370,6 +382,7 @@ jobs:
           fi
           ./build-all.sh $(pwd)/install/llvm-mingw --disable-clang-tools-extra --disable-lldb $ARGS
           .github/workflows/store-version.sh install/llvm-mingw/versions.txt
+          rm -rf install/llvm-mingw/sbom/components.d
           ./copy-msys-dependencies.sh $(pwd)/install/llvm-mingw ${{matrix.sys}}
           ./test-libcxx-module.sh $(pwd)/install/llvm-mingw
           ./run-tests.sh $(pwd)/install/llvm-mingw
@@ -434,6 +447,7 @@ jobs:
           sudo apt-get update && sudo apt-get install libltdl-dev swig autoconf-archive
           ./build-cross-tools.sh /opt/llvm-mingw $(pwd)/install/llvm-mingw ${{matrix.arch}} --with-python --with-busybox --thinlto --pgo
           .github/workflows/store-version.sh install/llvm-mingw/versions.txt
+          rm -rf install/llvm-mingw/sbom/components.d
           cd install
           NAME=llvm-mingw-$TAG-${{matrix.crt}}-${{matrix.arch}}
           mv llvm-mingw $NAME
