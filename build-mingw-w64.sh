@@ -16,6 +16,8 @@
 
 set -e
 
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
 : ${DEFAULT_WIN32_WINNT:=0x601}
 : ${DEFAULT_MSVCRT:=ucrt}
 : ${MINGW_W64_VERSION:=6bbf64ca2c67b4571e8bd46024f6cdfe2f9c4875}
@@ -68,6 +70,8 @@ if [ -n "$SYNC" ] || [ -n "$CHECKOUT" ]; then
 fi
 
 [ -z "$CHECKOUT_ONLY" ] || exit 0
+
+"$SCRIPT_DIR/generate-sbom-metadata.sh" mingw-w64 "$(pwd)" "$PREFIX/sbom"
 
 MAKE=make
 if command -v gmake >/dev/null; then

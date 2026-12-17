@@ -16,6 +16,8 @@
 
 set -e
 
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
 : ${LLDB_MI_VERSION:=f1fea743bf06a99b6e7f74085bd8c8db47999df5}
 BUILDDIR=build
 unset HOST
@@ -50,6 +52,8 @@ if [ -n "$SYNC" ] || [ -n "$CHECKOUT" ]; then
     git checkout $LLDB_MI_VERSION
     cd ..
 fi
+
+"$SCRIPT_DIR/generate-sbom-metadata.sh" lldb-mi "$(pwd)/lldb-mi" "$PREFIX/sbom"
 
 if command -v ninja >/dev/null; then
     CMAKE_GENERATOR="Ninja"

@@ -71,6 +71,17 @@ for arch in $ARCHS; do
     done
 done
 
+# Merge the SBOM build state from the native (stage1) toolchain: its
+# components.d fragments pin the sources physically inherited here
+# (mingw-w64, and llvm at the same pinned commit). Never wipe $DEST/sbom -
+# this build's own recordings (llvm, lldb-mi, python, libffi) live there.
+# The assembled document (if any) in $SRC is not copied: the end of
+# build-cross-tools.sh re-assembles the complete document from the merged
+# fragment set. Fragments stay as build state; release packaging
+# removes them.
+mkdir -p $DEST/sbom/components.d
+cp -a $SRC/sbom/components.d/. $DEST/sbom/components.d/ 2>/dev/null || true
+
 # Copy the libc++ module sources
 rm -rf $DEST/share/libc++
 cp -a $SRC/share/libc++ $DEST/share
