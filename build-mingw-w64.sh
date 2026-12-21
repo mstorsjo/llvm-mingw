@@ -20,7 +20,7 @@ SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
 : ${DEFAULT_WIN32_WINNT:=0x601}
 : ${DEFAULT_MSVCRT:=ucrt}
-: ${MINGW_W64_VERSION:=44440eafbd82db5accf0d0adb7ae07caf405a816}
+: ${MINGW_W64_VERSION:=6bbf64ca2c67b4571e8bd46024f6cdfe2f9c4875}
 
 CFGUARD_FLAGS="--enable-cfguard"
 

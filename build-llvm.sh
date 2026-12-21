@@ -19,7 +19,7 @@ set -e
 SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
 
 : ${LLVM_REPOSITORY:=https://github.com/llvm/llvm-project.git}
-: ${LLVM_VERSION:=llvmorg-23.1.7}
+: ${LLVM_VERSION:=llvmorg-23.1.8}
 ASSERTS=OFF
 unset HOST
 BUILDDIR="build"
