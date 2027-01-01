@@ -16,6 +16,8 @@
 
 set -e
 
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
 : ${LIBFFI_VERSION:=v3.4.7}
 : ${PYTHON_VERSION:=v3.14.5}
 : ${PYTHON_VERSION_MINGW:=c1f383430eced1100bdcf38300ccd1d48d41485b}
@@ -124,6 +126,11 @@ if [ -n "$SYNC" ] || [ -n "$CHECKOUT_PYTHON" ]; then
     autoreconf -vfi
     cd ..
 fi
+
+# Record the delivered target python (the native bootstrap python built
+# above is a build-time helper and is not part of the distribution).
+"$SCRIPT_DIR/generate-sbom-metadata.sh" python "$(pwd)/cpython-mingw" "$PREFIX/sbom"
+"$SCRIPT_DIR/generate-sbom-metadata.sh" libffi "$(pwd)/libffi" "$PREFIX/sbom"
 
 [ -z "$CHECKOUT_ONLY" ] || exit 0
 

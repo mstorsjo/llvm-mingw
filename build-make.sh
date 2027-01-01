@@ -16,6 +16,8 @@
 
 set -e
 
+SCRIPT_DIR=$(cd "$(dirname "$0")" && pwd)
+
 unset HOST
 
 : ${MAKE_VERSION:=4.4.1}
@@ -57,6 +59,10 @@ if [ ! -d make-$MAKE_VERSION ]; then
     fi
     tar -zxf make-$MAKE_VERSION.tar.gz
 fi
+
+# Vendored source (a downloaded tarball, no git checkout): pass the
+# version explicitly as the fourth argument.
+"$SCRIPT_DIR/generate-sbom-metadata.sh" make "$(pwd)/make-$MAKE_VERSION" "$PREFIX/sbom" "$MAKE_VERSION"
 
 cd make-$MAKE_VERSION
 

@@ -62,3 +62,17 @@ done
 # Copy the libc++ module sources
 rm -rf $DEST/share/libc++
 cp -a $SRC/share/libc++ $DEST/share
+
+# Merge the SBOM build state from the native (stage1) toolchain: its
+# components.d fragments pin the sources physically inherited here
+# (mingw-w64, whose CRT/headers/libs arrive via the arch dirs copied
+# above, and llvm at the same pinned commit). Never wipe $DEST/sbom -
+# this build's own recordings (llvm, lldb-mi) live there. Then
+# re-assemble the complete document from the merged fragment set: the
+# earlier finalize (at the --no-runtimes exit in build-all.sh) only
+# covered this build's own recordings. Idempotent; fragments stay as
+# build state, release packaging removes them.
+mkdir -p $DEST/sbom/components.d
+cp -a $SRC/sbom/components.d/. $DEST/sbom/components.d/ 2>/dev/null || true
+SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
+"$SCRIPT_DIR/generate-sbom-cdx.sh" "$DEST" || echo "Warning: SBOM assembly failed, continuing" >&2
