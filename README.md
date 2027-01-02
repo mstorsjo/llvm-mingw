@@ -37,7 +37,7 @@ which all can compile binaries for any of the 4 architectures.
 
 The cross compilers come in versions running on either x86_64 or
 aarch64. (They're built on Ubuntu, but hopefully do run on other
-contempory distributions as well.)
+contemporary distributions as well.)
 
 There are packages with two different choices of CRT (C runtime) - the
 primary target is UCRT (the Universal C Runtime). The UCRT
@@ -50,7 +50,7 @@ directly out of the box on older versions of Windows too, without
 ensuring that the UCRT is installed, but msvcrt.dll is generally
 less featureful. Address Sanitizer only works properly with UCRT.
 
-In addition to the downloadable toolchain packges, there are also
+In addition to the downloadable toolchain packages, there are also
 prebuilt docker linux images containing the llvm-mingw toolchain,
 available from [Docker Hub](https://hub.docker.com/r/mstorsjo/llvm-mingw/).
 
@@ -161,7 +161,7 @@ PDB support
 
 LLVM does [support](http://blog.llvm.org/2017/08/llvm-on-windows-now-supports-pdb-debug.html)
 generating debug info in the PDB format. Since GNU binutils based mingw
-environments don't support this, there's no predecent for what command
+environments don't support this, there's no precedent for what command
 line parameters to use for this, and llvm-mingw produces debug info in
 DWARF format by default.
 
