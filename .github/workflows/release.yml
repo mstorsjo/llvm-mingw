@@ -36,8 +36,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       # Only download the build parameters and the toolchains that are to be
-      # published. Keep this in sync with the corresponding pattern for
-      # upload-nightly in build.yml. (This is a regex, while that one is a glob.)
+      # published. Keep this in sync with the corresponding patterns for attest
+      # and upload-nightly in build.yml. (This is a regex, those are globs.)
       - name: Download artifacts
         uses: dawidd6/action-download-artifact@v27
         with:

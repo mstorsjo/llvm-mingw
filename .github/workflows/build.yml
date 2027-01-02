@@ -786,16 +786,47 @@ jobs:
           make fate-rsync
           make -j$(nproc) fate
 
+  # Generate signed build provenance attestations for the toolchain packages
+  # that get published (as nightly builds here, or as releases via
+  # release.yml). These can be verified by users with
+  # "gh attestation verify <file> --repo mstorsjo/llvm-mingw".
+  #
+  # Done as a separate job, so that the jobs that build and run code don't
+  # need id-token / attestations permissions.
+  attest:
+    if: github.event_name != 'pull_request'
+    needs: [linux, linux-cross-aarch64, macos, linux-cross-windows]
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    runs-on: ubuntu-latest
+    steps:
+      # This should attest the same files that get published; keep the pattern
+      # in sync with upload-nightly below, and with release.yml.
+      - name: Download toolchains
+        uses: actions/download-artifact@v8
+        with:
+          pattern: '{linux,macos,windows}-ucrt-*toolchain'
+          merge-multiple: true
+      - name: Generate build provenance attestations
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            *.tar.xz
+            *.zip
+
   upload-nightly:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch'
     permissions:
       contents: write
-    needs: [linux, linux-cross-aarch64, macos, linux-cross-windows, test-toolchain, linux-test-cross-build-ffmpeg, test-ffmpeg]
+    needs: [linux, linux-cross-aarch64, macos, linux-cross-windows, attest, test-toolchain, linux-test-cross-build-ffmpeg, test-ffmpeg]
     runs-on: ubuntu-latest
     steps:
       # Only download the toolchains that are to be published; this skips
       # parameters, profile, macos-llvm, linux-stage1-*, linux-asserts-* and
-      # msys2-*. Keep this in sync with the corresponding regex in release.yml.
+      # msys2-*. Keep this in sync with the attest job above, and with the
+      # corresponding regex in release.yml.
       - name: Download toolchains
         uses: actions/download-artifact@v8
         with:
